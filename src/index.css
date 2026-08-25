@@ -2,19 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   @apply antialiased;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-family: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
   background: var(--bg);
   color: var(--text);
 }
 
 [data-theme="light"] {
-  --bg: #f3f8f2;
-  --text: #1a1a1a;
+  --bg: #f2f0eb;
+  --text: rgba(0, 0, 0, 0.87);
+  --text-soft: rgba(0, 0, 0, 0.58);
+  --surface: #ffffff;
+  --surface-2: #edebe9;
 }
 
 [data-theme="dark"] {
-  --bg: #0e0f0e;
-  --text: #eaeaea;
+  --bg: #14211d;
+  --text: rgba(255, 255, 255, 1);
+  --text-soft: rgba(255, 255, 255, 0.7);
+  --surface: #1e3932;
+  --surface-2: #1a2e28;
+}
+
+.pill-btn {
+  border-radius: 9999px;
+  transition: all 0.2s ease;
+}
+.pill-btn:active {
+  transform: scale(0.95);
 }
