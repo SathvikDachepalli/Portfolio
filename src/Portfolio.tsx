@@ -48,7 +48,21 @@ function Nav() {
     >
       <motion.div className="absolute inset-x-0 top-0 h-px origin-left bg-accent" style={{ scaleX: scrollYProgress }} />
       <nav aria-label="Primary" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
-        <span aria-hidden />
+        {/* One typeface, one weight: it scales down once you scroll. */}
+        <a href="#top" aria-label="Dachepalli Sathvik, back to top" className="group relative leading-none text-ink">
+          <span
+            className={cn(
+              "font-semibold tracking-[-0.04em] transition-[font-size] duration-500 ease-out",
+              scrolled ? "text-[1.1rem] sm:text-[1.2rem]" : "text-[1.35rem] sm:text-[1.6rem]"
+            )}
+          >
+            Dachepalli Sathvik
+          </span>
+          <span
+            aria-hidden
+            className="absolute -bottom-2 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover:scale-x-100"
+          />
+        </a>
 
         <div className="hidden items-center lg:flex">
           {NAV.map((item, i) => {
