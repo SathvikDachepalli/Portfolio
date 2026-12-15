@@ -117,18 +117,6 @@ export const SKILLS: { intro: string; groups: SkillGroup[] } = {
     "Python, TypeScript and React, with LLM integrations and the product engineering around them.",
   groups: [
     {
-      id: "web",
-      title: "Full-Stack Engineering",
-      short: "Full-stack",
-      summary: "From the database schema to the API to the React that renders it.",
-      work: [
-        "SARJ at Trundl, shipped on Data Center (Java), Connect (Node.js, PostgreSQL) and Forge (TypeScript, tRPC, Drizzle, MySQL).",
-        "SPM on the T3 stack, which improved workflow stability and data accuracy.",
-        "Full-stack features for client products at AidenAI, from the interface to the API.",
-      ],
-      items: ["React", "TypeScript", "Next.js", "Node.js", "APIs", "PostgreSQL"],
-    },
-    {
       id: "ai",
       title: "AI & LLM Systems",
       short: "AI & LLM",
@@ -139,6 +127,18 @@ export const SKILLS: { intro: string; groups: SkillGroup[] } = {
         "Meetpoint: group chat rooms where the AI is a participant, built with FastAPI and LangGraph.",
       ],
       items: ["LLM applications", "RAG pipelines", "Embeddings", "Computer vision", "Model integration", "Python"],
+    },
+    {
+      id: "web",
+      title: "Full-Stack Engineering",
+      short: "Full-stack",
+      summary: "From the database schema to the API to the React that renders it.",
+      work: [
+        "SARJ at Trundl, shipped on Data Center (Java), Connect (Node.js, PostgreSQL) and Forge (TypeScript, tRPC, Drizzle, MySQL).",
+        "SPM on the T3 stack, which improved workflow stability and data accuracy.",
+        "Full-stack features for client products at AidenAI, from the interface to the API.",
+      ],
+      items: ["React", "TypeScript", "Next.js", "Node.js", "APIs", "PostgreSQL"],
     },
     {
       id: "design",
@@ -178,14 +178,36 @@ export const PROCESS = {
   ],
 };
 
-export type InterestArt = "controller" | "bike" | "cafe" | "charminar";
-
-/** Flat-vector illustrations live in components/art.tsx; `art` picks one. */
-export const INTERESTS: { title: string; caption: string; art: InterestArt; alt: string }[] = [
-  { title: "Gaming", caption: "Unwinding with a good single-player story.", art: "controller", alt: "Illustration of a game controller with a glowing button" },
-  { title: "Bikes", caption: "Exploring roads on two wheels.", art: "bike", alt: "Illustration of a vintage motorbike with spinning wheels" },
-  { title: "Cafes", caption: "Good coffee, better thinking.", art: "cafe", alt: "Illustration of a steaming latte in a cup and saucer" },
-  { title: "Hyderabad", caption: "Home base.", art: "charminar", alt: "Illustration of the Charminar under a drifting cloud" },
+/*
+ * Stand-in photography for the interests: CC0 photos chosen to match each topic, self-hosted.
+ * Swap any of them for a personal photo by replacing the file and the alt text.
+ * gaming: rawpixel.com/image/5908241 · bikes: stocksnap.io/photo/vintage-motorbike-H7ULFKICLW
+ * cafes: stocksnap.io/photo/coffee-cafe-UY7IYN9SMB · hyderabad: rawpixel.com/image/3296519
+ */
+export const INTERESTS: { title: string; caption: string; image: Shot; focus?: string }[] = [
+  {
+    title: "Gaming",
+    caption: "Unwinding with a good single-player story.",
+    image: { src: "/interests/gaming.webp", alt: "A dark game controller resting on a leather surface", width: 1024, height: 683 },
+    focus: "30% 50%",
+  },
+  {
+    title: "Bikes",
+    caption: "Exploring roads on two wheels.",
+    image: { src: "/interests/bikes.webp", alt: "A vintage motorbike parked on a gravel path lined with plants", width: 760, height: 1162 },
+  },
+  {
+    title: "Cafes",
+    caption: "Good coffee, better thinking.",
+    image: { src: "/interests/cafes.webp", alt: "A latte with leaf art in a black cup on a dark table", width: 960, height: 1438 },
+    focus: "50% 62%",
+  },
+  {
+    title: "Hyderabad",
+    caption: "Home base.",
+    image: { src: "/interests/hyderabad.webp", alt: "The Charminar in Hyderabad, seen from below against a cloudy sky", width: 1024, height: 683 },
+    focus: "62% 50%",
+  },
 ];
 
 export type Job = {

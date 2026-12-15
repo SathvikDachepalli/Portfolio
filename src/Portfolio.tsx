@@ -265,14 +265,42 @@ function Experience() {
 
       <div id="skills" className="mt-24 border-t border-line/10 pt-10 md:mt-36 md:pt-14">
         <Reveal>
-          <p className="mb-10 max-w-[48ch] text-base leading-relaxed text-ink/75 md:mb-6 md:text-lg">
+          <h3 className="max-w-[18ch] text-4xl font-semibold leading-[1.05] tracking-tight text-ink md:text-6xl">
             What I've built, by area.
-            <span className="hidden md:inline"> Pick one to see the work.</span>
+          </h3>
+          <p className="mb-10 mt-5 max-w-[48ch] text-base leading-relaxed text-ink/75 md:mb-8 md:text-lg">
+            <span className="md:hidden">Four areas, and the work in each.</span>
+            <span className="hidden md:inline">Pick an area and its work lights up.</span>
           </p>
           <SkillSystem />
         </Reveal>
       </div>
     </Section>
+  );
+}
+
+/** A live clock for Hyderabad: tells a recruiter or client in another timezone whether it's a good time to write. */
+function LocalTime() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const time = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
+  const day = now.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "long" });
+  return (
+    <div>
+      <p className="flex items-center gap-2 font-mono text-xs text-soft">
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-twinkle" />
+        Local time
+      </p>
+      <p className="mt-3 font-mono text-5xl font-semibold tabular-nums tracking-tight text-ink" suppressHydrationWarning>
+        {time}
+      </p>
+      <p className="mt-2 text-sm text-soft">
+        {day}, Hyderabad (IST)
+      </p>
+    </div>
   );
 }
 
@@ -286,9 +314,18 @@ function About() {
               Close to the problem,
               <span
                 aria-hidden
-                className="mx-3 inline-block h-[0.78em] w-[1.9em] translate-y-[0.06em] rounded-full bg-cover bg-[center_22%] align-baseline ring-1 ring-line/15"
-                style={{ backgroundImage: "url(/portrait.webp)" }}
-              />
+                className="mx-3 inline-block h-[0.78em] w-[1.9em] translate-y-[0.06em] rounded-full bg-elev-2 align-baseline ring-1 ring-line/15"
+              >
+                {/* Problem on one end, people on the other, and a signal travelling between them. */}
+                <svg viewBox="0 0 76 30" className="h-full w-full">
+                  <line x1={14} y1={15} x2={62} y2={15} strokeWidth={1.5} strokeDasharray="2 3" style={{ stroke: "rgb(var(--soft))" }} />
+                  <circle cx={14} cy={15} r={4.5} style={{ fill: "rgb(var(--soft))" }} />
+                  <circle cx={62} cy={15} r={4.5} style={{ fill: "rgb(var(--accent-fill))" }} />
+                  <circle r={2.6} cy={15} style={{ fill: "rgb(var(--accent-fill))" }}>
+                    <animate attributeName="cx" values="14;62;14" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" />
+                  </circle>
+                </svg>
+              </span>
               close to the people.
             </h2>
           </Reveal>
@@ -301,20 +338,9 @@ function About() {
         </div>
 
         <Reveal className="md:col-span-4 md:col-start-9 md:pt-3" delay={0.1}>
-          <div className="grid grid-cols-[7rem_1fr] items-end gap-5 md:block">
-            <img
-              src="/portrait.webp"
-              alt="Dachepalli Sathvik"
-              width={717}
-              height={896}
-              loading="lazy"
-              decoding="async"
-              className={cn(
-                frame,
-                "block aspect-[4/5] h-auto w-full object-cover grayscale-[0.6] transition-[filter] duration-700 hover:grayscale-0 md:max-w-[15rem]"
-              )}
-            />
-            <ul className="space-y-1.5 font-mono text-sm text-soft md:mt-6">
+          <div className={cn(frame, "p-6")}>
+            <LocalTime />
+            <ul className="mt-6 space-y-1.5 border-t border-line/10 pt-5 font-mono text-sm text-soft">
               {ABOUT.meta.map((line) => (
                 <li key={line}>{line}</li>
               ))}

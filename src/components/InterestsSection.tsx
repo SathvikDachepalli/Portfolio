@@ -1,7 +1,6 @@
 import React, { useRef } from "react";
 import { TbArrowLeft, TbArrowRight } from "react-icons/tb";
-import { INTERESTS, type InterestArt } from "../data";
-import { BikeArt, CafeArt, CharminarArt, ControllerArt } from "./art";
+import { INTERESTS } from "../data";
 import { cn } from "../util";
 import { Reveal, Section } from "./ui";
 
@@ -13,20 +12,21 @@ const SHAPES = [
   { aspect: "aspect-[4/5]", offset: "lg:mt-32" },
 ];
 
-const ART: Record<InterestArt, React.ComponentType<{ className?: string; title: string }>> = {
-  controller: ControllerArt,
-  bike: BikeArt,
-  cafe: CafeArt,
-  charminar: CharminarArt,
-};
-
 function Tile({ item, index, className }: { item: (typeof INTERESTS)[number]; index: number; className?: string }) {
   const shape = SHAPES[index % SHAPES.length];
-  const Art = ART[item.art];
   return (
     <figure className={cn("group", className)}>
       <div className={cn("overflow-hidden rounded-2xl border border-line/10 bg-elev", shape.aspect)}>
-        <Art title={item.alt} className="block h-full w-full transition-transform duration-700 ease-out group-hover:scale-105" />
+        <img
+          src={item.image.src}
+          alt={item.image.alt}
+          width={item.image.width}
+          height={item.image.height}
+          loading="lazy"
+          decoding="async"
+          style={{ objectPosition: item.focus ?? "50% 50%" }}
+          className="block h-full w-full object-cover saturate-[0.8] transition-[transform,filter] duration-700 ease-out group-hover:scale-105 group-hover:saturate-100"
+        />
       </div>
       <figcaption className="mt-4">
         <h3 className="text-base font-semibold text-ink">{item.title}</h3>

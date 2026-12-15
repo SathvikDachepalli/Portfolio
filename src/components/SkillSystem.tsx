@@ -73,6 +73,7 @@ function SkillMap({ active, onSelect }: { active: number; onSelect: (i: number) 
 
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
+      <div aria-hidden className="orbit-nebula pointer-events-none absolute -inset-[6%]" />
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
         <ellipse
           cx={C.x}
@@ -93,6 +94,7 @@ function SkillMap({ active, onSelect }: { active: number; onSelect: (i: number) 
           style={{ stroke: "rgb(var(--line))" }}
           strokeOpacity={0.1}
           strokeDasharray="2 4"
+          className="skill-ring"
           vectorEffect="non-scaling-stroke"
         />
         {LAYOUT.map(({ group, node, items }, gi) => {
@@ -100,24 +102,42 @@ function SkillMap({ active, onSelect }: { active: number; onSelect: (i: number) 
           const stroke = on ? "rgb(var(--accent))" : "rgb(var(--line))";
           return (
             <g key={group.id} style={{ transition: "opacity 400ms" }}>
+              {on && (
+                <line
+                  x1={C.x}
+                  y1={C.y}
+                  x2={node.x}
+                  y2={node.y}
+                  className="dark-only"
+                  style={{ stroke: "rgb(var(--accent-fill))", filter: "blur(3px)" }}
+                  strokeOpacity={0.5}
+                  strokeWidth={4}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
               <line
                 x1={C.x}
                 y1={C.y}
                 x2={node.x}
                 y2={node.y}
+                className={on ? "skill-flow" : undefined}
                 style={{ stroke, transition: "stroke 400ms, stroke-opacity 400ms" }}
-                strokeOpacity={on ? 0.6 : 0.14}
+                strokeOpacity={on ? 0.85 : 0.14}
+                strokeWidth={on ? 1.5 : 1}
+                strokeDasharray={on ? "3 4" : undefined}
                 vectorEffect="non-scaling-stroke"
               />
-              {items.map((it) => (
+              {items.map((it, ii) => (
                 <line
                   key={it.label}
                   x1={node.x}
                   y1={node.y}
                   x2={it.x}
                   y2={it.y}
-                  style={{ stroke, transition: "stroke 400ms, stroke-opacity 400ms" }}
-                  strokeOpacity={on ? 0.5 : 0.1}
+                  className={on ? "skill-flow" : undefined}
+                  style={{ stroke, transition: `stroke 400ms ${ii * 40}ms, stroke-opacity 400ms ${ii * 40}ms` }}
+                  strokeOpacity={on ? 0.6 : 0.1}
+                  strokeDasharray={on ? "2 4" : undefined}
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
@@ -126,12 +146,11 @@ function SkillMap({ active, onSelect }: { active: number; onSelect: (i: number) 
         })}
       </svg>
 
-      {/* Core */}
-      <span
-        aria-hidden
-        className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-fill shadow-[0_0_18px_4px_rgb(var(--accent-fill)/0.35)]"
-        style={pct(C.x, C.y)}
-      />
+      {/* Core: a pulsing seed that the active area radiates from */}
+      <span aria-hidden className="absolute" style={pct(C.x, C.y)}>
+        <span className="skill-ripple absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/60" />
+        <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-fill shadow-[0_0_24px_6px_rgb(var(--accent-fill)/0.45)]" />
+      </span>
 
       {/* Technologies */}
       {LAYOUT.map(({ group, items, side }, gi) =>
@@ -141,8 +160,8 @@ function SkillMap({ active, onSelect }: { active: number; onSelect: (i: number) 
             <span key={`${group.id}-${it.label}`} aria-hidden className="absolute" style={pct(it.x, it.y)}>
               <span
                 className={cn(
-                  "absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,transform] duration-500",
-                  on ? "scale-125 bg-accent-fill" : "bg-soft/40"
+                  "absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,transform,box-shadow] duration-500",
+                  on ? "scale-150 bg-accent-fill shadow-[0_0_10px_2px_rgb(var(--accent-fill)/0.5)]" : "bg-soft/40"
                 )}
               />
               <span
@@ -178,13 +197,14 @@ function SkillMap({ active, onSelect }: { active: number; onSelect: (i: number) 
               onKeyDown={(e) => onKeyDown(e, gi)}
               style={pct(node.x, node.y)}
               className={cn(
-                "absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em]",
-                "transition-[background-color,border-color,color,transform] duration-300 active:scale-95",
+                "absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em]",
+                "transition-[background-color,border-color,color,transform,box-shadow] duration-300 active:scale-95",
                 on
-                  ? "border-accent bg-accent text-on-accent"
-                  : "border-line/15 bg-bg text-soft hover:border-line/30 hover:text-ink"
+                  ? "border-accent bg-accent text-on-accent shadow-[0_0_28px_2px_rgb(var(--accent-fill)/0.4)]"
+                  : "border-line/15 bg-bg text-soft hover:-translate-y-[55%] hover:border-accent/50 hover:text-ink"
               )}
             >
+              <span className={cn("mr-2 tabular-nums", on ? "opacity-70" : "text-accent")}>{String(gi + 1).padStart(2, "0")}</span>
               {group.short}
             </button>
           );
@@ -212,23 +232,38 @@ export function SkillSystem() {
           role="tabpanel"
           id="skill-panel"
           aria-labelledby={`skill-tab-${group.id}`}
-          className="min-h-[19rem] border-t border-line/10 pt-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+          className="relative min-h-[22rem] overflow-hidden rounded-2xl border border-line/10 bg-elev p-7 lg:col-span-4"
         >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent-fill/10 blur-2xl"
+          />
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={group.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.35, ease: EASE }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="relative"
             >
-              <h3 className="text-2xl font-semibold tracking-tight text-ink">{group.title}</h3>
+              <p className="font-mono text-sm tabular-nums text-accent">
+                {String(active + 1).padStart(2, "0")}
+                <span className="text-soft"> / {String(SKILLS.groups.length).padStart(2, "0")}</span>
+              </p>
+              <h3 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-ink">{group.title}</h3>
               <p className="mt-3 max-w-[38ch] text-base leading-relaxed text-ink/75">{group.summary}</p>
               <ul className="mt-6 space-y-3.5">
-                {group.work.map((line) => (
-                  <li key={line} className="max-w-[40ch] border-l border-accent/40 pl-3.5 text-sm leading-relaxed text-ink/85">
+                {group.work.map((line, i) => (
+                  <motion.li
+                    key={line}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.4, delay: 0.1 + i * 0.07, ease: EASE }}
+                    className="max-w-[40ch] border-l border-accent/40 pl-3.5 text-sm leading-relaxed text-ink/85"
+                  >
                     {line}
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
             </motion.div>

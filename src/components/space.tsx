@@ -152,14 +152,26 @@ export function Sun({ id, cx, cy, r, className }: { id: string; cx: number; cy: 
     <g aria-hidden className={cn(className)}>
       <defs>
         <radialGradient id={`${id}-glow`}>
-          <stop offset="0%" style={{ stopColor: "rgb(var(--star))" }} stopOpacity={0.5} />
-          <stop offset="35%" style={{ stopColor: "rgb(var(--accent-fill))" }} stopOpacity={0.12} />
+          <stop offset="0%" style={{ stopColor: "rgb(var(--accent-fill))" }} stopOpacity={0.32} />
+          <stop offset="40%" style={{ stopColor: "rgb(var(--accent-fill))" }} stopOpacity={0.1} />
           <stop offset="100%" style={{ stopColor: "rgb(var(--accent-fill))" }} stopOpacity={0} />
         </radialGradient>
+        {/* A lit sphere: bright upper-left, limb darkening toward the rim. */}
+        <radialGradient id={`${id}-body`} cx="0.36" cy="0.32" r="0.85">
+          <stop offset="0%" stopColor="#fff" stopOpacity={0.95} />
+          <stop offset="22%" style={{ stopColor: "rgb(var(--star))" }} />
+          <stop offset="70%" style={{ stopColor: "rgb(var(--accent-fill))" }} />
+          <stop offset="100%" style={{ stopColor: "rgb(var(--accent-fill))" }} />
+        </radialGradient>
+        <radialGradient id={`${id}-limb`} cx="0.4" cy="0.36" r="0.75">
+          <stop offset="55%" style={{ stopColor: "rgb(var(--bg))" }} stopOpacity={0} />
+          <stop offset="100%" style={{ stopColor: "rgb(var(--bg))" }} stopOpacity={0.55} />
+        </radialGradient>
       </defs>
-      <circle cx={cx} cy={cy} r={r * 7} fill={`url(#${id}-glow)`} />
-      <circle cx={cx} cy={cy} r={r} style={{ fill: "rgb(var(--star))" }} />
-      <circle cx={cx} cy={cy} r={r * 0.45} fill="#fff" fillOpacity={0.85} />
+      <circle cx={cx} cy={cy} r={r * 3.4} fill={`url(#${id}-glow)`} />
+      <circle cx={cx} cy={cy} r={r} fill={`url(#${id}-body)`} />
+      <circle cx={cx} cy={cy} r={r} fill={`url(#${id}-limb)`} />
+      <circle cx={cx} cy={cy} r={r} fill="none" strokeWidth={1.2} style={{ stroke: "rgb(var(--star))" }} strokeOpacity={0.35} />
     </g>
   );
 }
