@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { SiGithub, SiLinkedin } from "react-icons/si";
 import { TbArrowRight, TbCheck, TbCopy, TbMail, TbMenu2, TbX } from "react-icons/tb";
-import { ABOUT, CERTIFICATIONS, EDUCATION, EXPERIENCE, LINKS, PROJECTS, SKILLS } from "./data";
+import { ABOUT, CERTIFICATIONS, EDUCATION, JOBS, LINKS, PROJECTS, SKILLS } from "./data";
 import { useTheme } from "./hooks/useTheme";
 import { useActiveSection } from "./hooks/useActiveSection";
 import { HeroVisual } from "./components/HeroVisual";
@@ -197,72 +197,77 @@ function Experience() {
         <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-ink/75 md:text-lg">{SKILLS.intro}</p>
       </Reveal>
 
-      <div className="mt-16 grid gap-12 md:mt-20 md:grid-cols-12 md:gap-10">
-        <Reveal className="md:col-span-4">
-          <div className="md:sticky md:top-28">
-            {/* Brand logos are dark-on-transparent, so they sit on a light tile in both themes. */}
-            <span className="mb-6 inline-flex h-14 items-center rounded-xl bg-[#F8F9F6] px-5 ring-1 ring-line/10">
-              <img
-                src={EXPERIENCE.logo.src}
-                alt={EXPERIENCE.company}
-                width={EXPERIENCE.logo.width}
-                height={EXPERIENCE.logo.height}
-                className="block h-6 w-auto"
-              />
-            </span>
-            <p className="font-mono text-xs text-soft">{EXPERIENCE.period}</p>
-            <h3 className="mt-3 text-3xl font-semibold tracking-tight text-ink">{EXPERIENCE.company}</h3>
-            <p className="mt-1 text-sm text-soft">{EXPERIENCE.role}</p>
-            <p className="mt-5 max-w-[32ch] text-sm leading-relaxed text-soft">{EXPERIENCE.summary}</p>
-          </div>
-        </Reveal>
-
-        <div className="md:col-span-8">
-          <div className="grid gap-10 sm:grid-cols-2">
-            {EXPERIENCE.metrics.map((metric, i) => (
-              <Reveal key={metric.label} delay={i * 0.08}>
-                <p className="font-mono text-5xl font-semibold tracking-tight text-accent md:text-6xl">{metric.value}</p>
-                <p className="mt-3 max-w-[26ch] text-sm leading-relaxed text-soft">{metric.label}</p>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal delay={0.1}>
-            <ul className="mt-12 space-y-5">
-              {EXPERIENCE.points.map((point) => (
-                <li key={point} className="max-w-[62ch] border-l border-accent/40 pl-4 text-base leading-relaxed text-ink/85">
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <div className="mt-14 grid gap-8 border-t border-line/10 pt-8 sm:grid-cols-2">
-              <div>
-                <h3 className="text-sm font-semibold text-ink">Education</h3>
-                <p className="mt-3 text-sm text-ink/85">{EDUCATION.degree}</p>
-                <p className="text-sm text-soft">{EDUCATION.school}</p>
-                <p className="mt-1 font-mono text-xs text-soft">{EDUCATION.period}</p>
+      <div className="mt-16 space-y-20 md:mt-20 md:space-y-28">
+        {JOBS.map((job) => (
+          <div key={job.company} className="grid gap-12 md:grid-cols-12 md:gap-10">
+            <Reveal className="md:col-span-4">
+              <div className="md:sticky md:top-28">
+                {/* Brand logos are dark-on-transparent, so they sit on a light tile in both themes. */}
+                <span className="mb-6 inline-flex h-14 items-center rounded-xl bg-[#F8F9F6] px-5 ring-1 ring-line/10">
+                  <img
+                    src={job.logo.src}
+                    alt={job.company}
+                    width={job.logo.width}
+                    height={job.logo.height}
+                    className="block h-8 w-auto max-w-[9rem]"
+                  />
+                </span>
+                <p className="font-mono text-xs text-soft">{job.period}</p>
+                <h3 className="mt-3 text-3xl font-semibold tracking-tight text-ink">{job.company}</h3>
+                <p className="mt-1 text-sm text-soft">{job.role}</p>
+                <p className="mt-5 max-w-[32ch] text-sm leading-relaxed text-soft">{job.summary}</p>
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-ink">Certifications</h3>
-                <ul className="mt-3 space-y-2 text-sm text-soft">
-                  {CERTIFICATIONS.map((cert) => (
-                    <li key={cert}>{cert}</li>
+            </Reveal>
+
+            <div className="md:col-span-8">
+              {job.metrics && (
+                <div className="mb-12 grid gap-10 sm:grid-cols-2">
+                  {job.metrics.map((metric, i) => (
+                    <Reveal key={metric.label} delay={i * 0.08}>
+                      <p className="font-mono text-5xl font-semibold tracking-tight text-accent md:text-6xl">{metric.value}</p>
+                      <p className="mt-3 max-w-[26ch] text-sm leading-relaxed text-soft">{metric.label}</p>
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+              <Reveal delay={0.1}>
+                <ul className="space-y-5">
+                  {job.points.map((point) => (
+                    <li key={point} className="max-w-[62ch] border-l border-accent/40 pl-4 text-base leading-relaxed text-ink/85">
+                      {point}
+                    </li>
                   ))}
                 </ul>
-              </div>
+              </Reveal>
             </div>
-          </Reveal>
-        </div>
+          </div>
+        ))}
+
+        <Reveal delay={0.1}>
+          <div className="grid gap-8 border-t border-line/10 pt-8 sm:grid-cols-2 md:ml-[calc(33.333%+1.25rem)]">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Education</h3>
+              <p className="mt-3 text-sm text-ink/85">{EDUCATION.degree}</p>
+              <p className="text-sm text-soft">{EDUCATION.school}</p>
+              <p className="mt-1 font-mono text-xs text-soft">{EDUCATION.period}</p>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Certifications</h3>
+              <ul className="mt-3 space-y-2 text-sm text-soft">
+                {CERTIFICATIONS.map((cert) => (
+                  <li key={cert}>{cert}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
       <div id="skills" className="mt-24 border-t border-line/10 pt-10 md:mt-36 md:pt-14">
         <Reveal>
           <p className="mb-10 max-w-[48ch] text-base leading-relaxed text-ink/75 md:mb-6 md:text-lg">
-            Four areas I work across.
-            <span className="hidden md:inline"> Pick one to see what it covers.</span>
+            What I've built, by area.
+            <span className="hidden md:inline"> Pick one to see the work.</span>
           </p>
           <SkillSystem />
         </Reveal>

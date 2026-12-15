@@ -212,7 +212,7 @@ export function SkillSystem() {
           role="tabpanel"
           id="skill-panel"
           aria-labelledby={`skill-tab-${group.id}`}
-          className="min-h-[15rem] border-t border-line/10 pt-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+          className="min-h-[19rem] border-t border-line/10 pt-6 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -224,9 +224,11 @@ export function SkillSystem() {
             >
               <h3 className="text-2xl font-semibold tracking-tight text-ink">{group.title}</h3>
               <p className="mt-3 max-w-[38ch] text-base leading-relaxed text-ink/75">{group.summary}</p>
-              <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2.5 font-mono text-sm text-ink/90">
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
+              <ul className="mt-6 space-y-3.5">
+                {group.work.map((line) => (
+                  <li key={line} className="max-w-[40ch] border-l border-accent/40 pl-3.5 text-sm leading-relaxed text-ink/85">
+                    {line}
+                  </li>
                 ))}
               </ul>
             </motion.div>
@@ -240,9 +242,11 @@ export function SkillSystem() {
             <span aria-hidden className="absolute -left-[1.84rem] top-1.5 h-2.5 w-2.5 rounded-full border border-accent bg-bg" />
             <h3 className="text-lg font-semibold tracking-tight text-ink">{g.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-soft">{g.summary}</p>
-            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[13px] text-ink/90">
-              {g.items.map((item) => (
-                <li key={item}>{item}</li>
+            <ul className="mt-3 space-y-2.5">
+              {g.work.map((line) => (
+                <li key={line} className="border-l border-accent/40 pl-3 text-sm leading-relaxed text-ink/85">
+                  {line}
+                </li>
               ))}
             </ul>
           </li>

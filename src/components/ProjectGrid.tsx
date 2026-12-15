@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { PROJECTS, type Project } from "../data";
+import { NagArt } from "./art";
 import { ThemedImg } from "./media";
 import { ArrowLink, EASE, Meta, Section, frame } from "./ui";
 import { cn } from "../util";
@@ -18,7 +19,12 @@ function ProjectText({ project, className }: { project: Project; className?: str
   return (
     <div className={className}>
       <h3 className="text-3xl font-semibold tracking-tight text-ink md:text-4xl">{project.title}</h3>
-      {project.kind && <p className="mt-2 font-mono text-sm text-accent">{project.kind}</p>}
+      {project.kind && (
+        <p className="mt-2 font-mono text-sm text-accent">
+          {project.kind}
+          {project.status && <span className="text-soft"> · {project.status}</span>}
+        </p>
+      )}
       <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-ink/80 md:text-lg">{project.summary}</p>
       {project.why && <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-soft md:text-base">{project.why}</p>}
       <Meta items={project.stack} className="mt-6" />
@@ -107,6 +113,20 @@ function FramesProject({ project }: { project: Of<"frames"> }) {
   );
 }
 
+/** Illustration-led: for work with no public UI yet. The art keeps its own character on a quiet tile. */
+function ArtProject({ project }: { project: Of<"art"> }) {
+  return (
+    <motion.article {...reveal(0.05)} className="grid gap-10 md:grid-cols-12 md:items-center md:gap-10 lg:gap-14">
+      <ProjectText project={project} className="md:order-1 md:col-span-5" />
+      <div className="md:order-2 md:col-span-7">
+        <div className={cn(frame, "aspect-[4/3] md:aspect-[16/10]")}>
+          <NagArt title={project.artAlt} className="block h-full w-full" />
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 /** Code-led: for AI work with no interface to screenshot. `lines` should be a real excerpt. */
 function NotebookProject({ project }: { project: Of<"notebook"> }) {
   return (
@@ -141,7 +161,7 @@ function MissingNotebookSlot() {
 
 /** Other projects. Each entry's `layout` picks its composition; notebooks gather into one grid. */
 export function ProjectGrid() {
-  const featured = PROJECTS.filter((p): p is Of<"screens"> | Of<"frames"> => p.layout !== "notebook");
+  const featured = PROJECTS.filter((p): p is Of<"screens"> | Of<"frames"> | Of<"art"> => p.layout !== "notebook");
   const notebooks = PROJECTS.filter((p): p is Of<"notebook"> => p.layout === "notebook");
   const showSlot = import.meta.env.DEV && notebooks.length === 0;
 
@@ -152,7 +172,13 @@ export function ProjectGrid() {
       </motion.h2>
       <div className="mt-14 space-y-24 md:mt-20 md:space-y-36">
         {featured.map((p) =>
-          p.layout === "screens" ? <ScreensProject key={p.title} project={p} /> : <FramesProject key={p.title} project={p} />
+          p.layout === "screens" ? (
+            <ScreensProject key={p.title} project={p} />
+          ) : p.layout === "art" ? (
+            <ArtProject key={p.title} project={p} />
+          ) : (
+            <FramesProject key={p.title} project={p} />
+          )
         )}
         {(notebooks.length > 0 || showSlot) && (
           <div className="grid gap-6 md:grid-cols-2">

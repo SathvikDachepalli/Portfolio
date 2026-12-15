@@ -1,5 +1,5 @@
-import React, { useId, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { TbArrowLeft, TbArrowRight } from "react-icons/tb";
 import { PROCESS } from "../data";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -69,6 +69,10 @@ const KINDS: PlanetKind[] = ["rocky", "banded", "ringed"];
 /** Background-colored outline behind label glyphs, so orbit lines never cut through text. */
 const HALO: React.CSSProperties = { paintOrder: "stroke", stroke: "rgb(var(--bg))", strokeWidth: 4, strokeLinejoin: "round" };
 const STAGES = PROCESS.stages;
+/** Degrees per second along each orbit: inner planets move faster. */
+const ORBIT_SPEED = [14, 9, 6];
+/** Seconds for a planet to settle most of the way to a stop or back to full speed. */
+const SPEED_EASE = 0.45;
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 function OrbitalSystem({
@@ -83,13 +87,44 @@ function OrbitalSystem({
   const uid = useId().replace(/:/g, "");
   const reduced = useReducedMotion();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const points = geo.planets.map((p) => {
+  const root = useRef<HTMLDivElement>(null);
+  const inView = useInView(root);
+  const [angles, setAngles] = useState(() => geo.planets.map((p) => p.angle));
+  const [hovered, setHovered] = useState<number | null>(null);
+  const speed = useRef<number[]>(geo.planets.map((_, i) => (i === active ? 0 : 1)));
+  const still = useRef({ active, hovered });
+  still.current = { active, hovered };
+
+  // Planets drift along their orbits. The selected planet is parked, and a hovered one pauses.
+  useEffect(() => {
+    if (reduced || !inView) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      // Each planet has a speed factor that eases toward 1 (moving) or 0 (parked or hovered),
+      // so it glides to a stop and glides back up instead of snapping.
+      const ease = 1 - Math.exp(-dt / SPEED_EASE);
+      const step = speed.current.map((v, i) => {
+        const target = i === still.current.active || i === still.current.hovered ? 0 : 1;
+        speed.current[i] = v + (target - v) * ease;
+        return ORBIT_SPEED[geo.planets[i].orbit] * speed.current[i] * dt;
+      });
+      setAngles((prev) => prev.map((a, i) => a + step[i]));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced, inView, geo]);
+
+  const points = geo.planets.map((p, i) => {
     const o = geo.orbits[p.orbit];
-    return orbitPoint(geo.cx, geo.cy, o.rx, o.ry, p.angle, geo.tilt);
+    return orbitPoint(geo.cx, geo.cy, o.rx, o.ry, angles[i], geo.tilt);
   });
   const activePlanet = geo.planets[active];
   const activeOrbit = geo.orbits[activePlanet.orbit];
-  const activePath = orbitPath(geo.cx, geo.cy, activeOrbit.rx, activeOrbit.ry, activePlanet.angle);
+  const activePath = orbitPath(geo.cx, geo.cy, activeOrbit.rx, activeOrbit.ry, angles[active]);
 
   const onKeyDown = (e: React.KeyboardEvent, i: number) => {
     const map: Record<string, number> = {
@@ -108,7 +143,7 @@ function OrbitalSystem({
   };
 
   return (
-    <div className="relative w-full" style={{ aspectRatio: `${geo.w} / ${geo.h}` }}>
+    <div ref={root} className="relative w-full" style={{ aspectRatio: `${geo.w} / ${geo.h}` }}>
       <svg viewBox={`0 0 ${geo.w} ${geo.h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
         <Stars
           className="starfield"
@@ -147,11 +182,6 @@ function OrbitalSystem({
             strokeWidth={1.2}
             className="orbit-trace"
           />
-          {!reduced && (
-            <circle key={`sat-${active}`} r={2.6} style={{ fill: "rgb(var(--accent-fill))" }}>
-              <animateMotion dur="16s" repeatCount="indefinite" path={activePath} />
-            </circle>
-          )}
         </g>
 
         <Sun id={`${uid}-sun`} cx={geo.cx} cy={geo.cy} r={geo.sun} />
@@ -160,7 +190,8 @@ function OrbitalSystem({
           const pt = points[i];
           const selected = i === active;
           const withNote = geo === WIDE;
-          const above = p.label === "above";
+          // Planets travel, so the label sits on whichever side of the sun the planet is on.
+          const above = pt.y < geo.cy;
           // Stack, outward from the planet: tick, title, note (note sits closest to the tick when above).
           const titleY = above ? pt.y - p.r - 24 - (withNote ? 15 : 0) : pt.y + p.r + 32;
           const noteY = above ? pt.y - p.r - 24 : titleY + 15;
@@ -262,6 +293,10 @@ function OrbitalSystem({
               tabIndex={selected ? 0 : -1}
               onClick={() => onSelect(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
+              onPointerEnter={() => setHovered(i)}
+              onPointerLeave={() => setHovered(null)}
+              onFocus={() => setHovered(i)}
+              onBlur={() => setHovered(null)}
               style={{ left: `${(pt.x / geo.w) * 100}%`, top: `${(pt.y / geo.h) * 100}%` }}
               className="absolute h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-offset-4"
             />
@@ -293,7 +328,7 @@ export function ProcessOrbit() {
 
       <div className="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:items-center lg:gap-8">
         <Reveal className="lg:col-span-8">
-          <OrbitalSystem geo={wide ? WIDE : COMPACT} active={active} onSelect={setActive} />
+          <OrbitalSystem key={wide ? "wide" : "compact"} geo={wide ? WIDE : COMPACT} active={active} onSelect={setActive} />
         </Reveal>
 
         <div className="lg:col-span-4">
