@@ -2,38 +2,141 @@
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
-}
+/* Theme tokens are RGB channels so Tailwind can apply alpha (e.g. `border-line/10`).
+   Dark is the art-directed reference: near-black, one lime accent. Light keeps the editorial
+   warm-white page with an olive accent, since raw lime fails as text/border color on white.
+   `--accent-fill` is for large fills and glows only (planets, stars), never for text. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: 8 10 9;
+  --elev: 16 19 16;
+  --elev-2: 23 27 23;
+  --line: 255 255 255;
+  --ink: 240 241 236;
+  --soft: 161 166 159;
+  --accent: 183 255 69;
+  --accent-fill: 183 255 69;
+  --on-accent: 8 10 9;
+  --shadow-a: 0.7;
+  --grain-a: 0.05;
 
-body {
-  @apply antialiased;
-  font-family: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  letter-spacing: -0.01em;
-  background: var(--bg);
-  color: var(--text);
+  /* Planet surfaces: desaturated so lime stays the only accent on the page. */
+  --p1-hi: 176 188 196;
+  --p1-lo: 20 25 29;
+  --p2-hi: 196 184 160;
+  --p2-lo: 34 30 24;
+  --p3-hi: 170 182 156;
+  --p3-lo: 22 27 20;
+  --star: 236 255 205;
 }
 
 [data-theme="light"] {
-  --bg: #f2f0eb;
-  --text: rgba(0, 0, 0, 0.87);
-  --text-soft: rgba(0, 0, 0, 0.58);
-  --surface: #ffffff;
-  --surface-2: #edebe9;
+  color-scheme: light;
+  --bg: 248 249 246;
+  --elev: 255 255 255;
+  --elev-2: 238 240 235;
+  --line: 12 14 11;
+  --ink: 14 16 13;
+  --soft: 86 91 83;
+  --accent: 76 122 20;
+  --accent-fill: 150 214 48;
+  --on-accent: 255 255 255;
+  --shadow-a: 0.18;
+  --grain-a: 0.035;
+
+  --p1-hi: 214 222 228;
+  --p1-lo: 96 108 118;
+  --p2-hi: 232 222 202;
+  --p2-lo: 128 114 92;
+  --p3-hi: 214 224 202;
+  --p3-lo: 100 114 90;
+  --star: 120 170 40;
 }
 
-[data-theme="dark"] {
-  --bg: #14211d;
-  --text: rgba(255, 255, 255, 1);
-  --text-soft: rgba(255, 255, 255, 0.7);
-  --surface: #1e3932;
-  --surface-2: #1a2e28;
+/* Screenshots that exist in both themes: show the one matching the page. */
+[data-theme="light"] .theme-dark-only,
+:root:not([data-theme="light"]) .theme-light-only {
+  display: none;
 }
 
-.pill-btn {
-  border-radius: 9999px;
-  transition: all 0.2s ease;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
-.pill-btn:active {
-  transform: scale(0.95);
+
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  letter-spacing: -0.011em;
+}
+
+/* Film grain on a fixed layer: rasterized once, never repainted on scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-a);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Theme switches cross-fade through the View Transitions API where available. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* Star fields read as stars on dark; on the light page they recede to faint specks. */
+[data-theme="light"] .starfield {
+  opacity: 0.45;
+}
+
+/* ScrubText: --w runs 0 -> 1 per word; both ends are body-text colors that pass AA. */
+.scrub-word {
+  color: color-mix(in srgb, rgb(var(--ink)) calc(var(--w, 1) * 100%), rgb(var(--soft)));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

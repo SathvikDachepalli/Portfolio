@@ -1,670 +1,428 @@
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import {
-  SiReact,
-  SiTailwindcss,
-  SiJavascript,
-  SiTypescript,
-  SiPython,
-  SiNodedotjs,
-  SiGithub,
-  SiLinkedin,
-} from "react-icons/si";
-import Typed from "typed.js";
-import { GoDownload, GoArrowRight, GoMoon, GoSun } from "react-icons/go";
-import {
-  TbBulb,
-  TbListCheck,
-  TbHammer,
-  TbRefresh,
-  TbRocket,
-  TbBrain,
-  TbDeviceDesktop,
-  TbServer2,
-  TbArrowUpRight,
-} from "react-icons/tb";
+import React, { useEffect, useState } from "react";
+import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { SiGithub, SiLinkedin } from "react-icons/si";
+import { TbArrowRight, TbCheck, TbCopy, TbMail, TbMenu2, TbX } from "react-icons/tb";
+import { ABOUT, CERTIFICATIONS, EDUCATION, EXPERIENCE, LINKS, PROJECTS, SKILLS } from "./data";
+import { useTheme } from "./hooks/useTheme";
+import { useActiveSection } from "./hooks/useActiveSection";
+import { HeroVisual } from "./components/HeroVisual";
+import { ProjectGrid } from "./components/ProjectGrid";
+import { ProcessOrbit } from "./components/ProcessOrbit";
+import { SkillSystem } from "./components/SkillSystem";
+import { InterestsSection } from "./components/InterestsSection";
+import { ScrubText } from "./components/ScrubText";
+import { ThemeSwitch } from "./components/ThemeSwitch";
+import { Stars } from "./components/space";
+import { Button, EASE, Label, NumberedLabel, Reveal, Section, frame } from "./components/ui";
 import { cn } from "./util";
 
-const PROJECTS = [
-  {
-    title: "Meetpoint",
-    desc: "A live chatroom for up to 10 people where the room itself is run by an LLM — define characters, storyline, and gameplay rules in a system prompt, and the AI stays in character, tracks HP and inventory, and streams the story back to everyone in real time.",
-    tech: ["React", "WebSockets", "LLM API", "Node.js"],
-    href: "https://ai-mmo-web.vercel.app/",
-    external: true,
-    tag: "AI Engineering",
-  },
-  {
-    title: "Sign Language Recognition (CNN)",
-    desc: "Real-time ASL translator built using Python + CNN.",
-    tech: ["Python", "CNN", "ML"],
-    href: "https://github.com/SathvikDachepalli",
-    external: true,
-    tag: "Machine Learning",
-  },
-  {
-    title: "Internet Vehicle Interface",
-    desc: "ESP32-CAM IoT system enabling remote vehicle control using real-time streaming.",
-    tech: ["Python", "Arduino", "HTTP"],
-    href: "https://github.com/SathvikDachepalli",
-    external: true,
-    tag: "IoT",
-  },
+const NAV = [
+  { href: "#top", id: "top", label: "Home" },
+  { href: "#work", id: "work", label: "Work" },
+  { href: "#experience", id: "experience", label: "Experience" },
+  { href: "#about", id: "about", label: "About" },
+  { href: "#contact", id: "contact", label: "Contact" },
 ];
 
-const PROCESS_STEPS = [
-  {
-    icon: TbBulb,
-    title: "Understand",
-    desc: "Before writing code I pin down what actually has to be true when this is done — the real constraint, not the assumed one.",
-  },
-  {
-    icon: TbListCheck,
-    title: "Decompose",
-    desc: "Split the problem into the smallest pieces that can be built and verified independently — data flow, state, UI, edge cases.",
-  },
-  {
-    icon: TbHammer,
-    title: "Build",
-    desc: "Ship the thinnest version that proves the hardest piece works first, then layer the rest on top of something already running.",
-  },
-  {
-    icon: TbRefresh,
-    title: "Iterate",
-    desc: "Test against real input, not the happy path. Fix what breaks, cut what doesn't earn its complexity.",
-  },
-  {
-    icon: TbRocket,
-    title: "Ship",
-    desc: "Deploy, watch it run for real, and fold what I learn back into the next thing I build.",
-  },
-];
+function Nav() {
+  const { mode, setMode } = useTheme();
+  const { scrollY, scrollYProgress } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const active = useActiveSection(NAV.map((n) => n.id));
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 8));
 
-const CAPABILITIES = [
-  {
-    icon: TbBrain,
-    title: "AI & Machine Learning",
-    desc: "Prompt engineering and LLM integration — systems that stay stateful, in-character, and coherent across many concurrent users, not just single-shot API calls.",
-    tools: [
-      { icon: SiPython, name: "Python" },
-    ],
-  },
-  {
-    icon: TbDeviceDesktop,
-    title: "Frontend Engineering",
-    desc: "Interfaces built with motion, accessibility, and a design system that still holds together once it's full of real content instead of placeholders.",
-    tools: [
-      { icon: SiReact, name: "React" },
-      { icon: SiTypescript, name: "TypeScript" },
-      { icon: SiTailwindcss, name: "Tailwind CSS" },
-    ],
-  },
-  {
-    icon: TbServer2,
-    title: "Backend & Infrastructure",
-    desc: "APIs, WebSocket infrastructure, and the state management that keeps every room, player, and session consistent under real concurrent load.",
-    tools: [
-      { icon: SiNodedotjs, name: "Node.js" },
-      { icon: SiJavascript, name: "JavaScript" },
-    ],
-  },
-];
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
-const EASE = [0.32, 0.72, 0, 1] as const;
-
-const PillButton: React.FC<{
-  children: React.ReactNode;
-  href: string;
-  target?: string;
-  download?: boolean;
-  variant?: "filled" | "outline" | "white" | "dark";
-  trailing?: boolean;
-}> = ({ children, href, target, download = false, variant = "filled", trailing = false }) => {
-  const styles: Record<string, string> = {
-    filled: "bg-accent text-white border border-accent",
-    outline: "bg-transparent text-accent border border-accent",
-    white: "bg-white text-accent border border-white",
-    dark: "bg-black text-white border border-black",
-  };
-  const iconWrap: Record<string, string> = {
-    filled: "bg-white/15",
-    outline: "bg-accent/10",
-    white: "bg-accent/10",
-    dark: "bg-white/15",
-  };
   return (
-    <motion.a
-      href={href}
-      download={download}
-      target={target}
-      whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.5, ease: EASE }}
+    <header
       className={cn(
-        "group pill-btn font-semibold flex items-center gap-3 text-sm md:text-base",
-        trailing ? "pl-6 pr-2 py-2" : "px-6 py-3",
-        styles[variant]
+        "fixed inset-x-0 top-0 z-40 border-b backdrop-blur-md transition-colors duration-300",
+        scrolled || menuOpen ? "border-line/10 bg-bg/80" : "border-transparent bg-transparent"
       )}
     >
-      {children}
-      {trailing && (
-        <span
-          className={cn(
-            "w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-500 flex-shrink-0",
-            "group-hover:translate-x-1 group-hover:-translate-y-[1px] group-hover:scale-105",
-            iconWrap[variant]
-          )}
-          style={{ transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)" }}
-        >
-          <GoArrowRight />
-        </span>
-      )}
-    </motion.a>
-  );
-};
+      <motion.div className="absolute inset-x-0 top-0 h-px origin-left bg-accent" style={{ scaleX: scrollYProgress }} />
+      <nav aria-label="Primary" className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
+        <span aria-hidden />
 
-export default function Portfolio() {
-  const [dark, setDark] = useState(false);
-  const [showNav, setShowNav] = useState(false);
+        <div className="hidden items-center lg:flex">
+          {NAV.map((item, i) => {
+            const on = active === item.id;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={on ? "location" : undefined}
+                className="relative rounded-full px-3 py-2"
+              >
+                <NumberedLabel index={i + 1} active={on} className="transition-colors">
+                  {item.label}
+                </NumberedLabel>
+                {on && (
+                  <motion.span
+                    layoutId="nav-active"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-x-3 -bottom-px h-px bg-accent"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </div>
 
-  useEffect(() => {
-    const handle = () => {
-      const heroHeight = window.innerHeight * 0.6;
-      setShowNav(window.scrollY > heroHeight);
-    };
-    window.addEventListener("scroll", handle);
-    return () => window.removeEventListener("scroll", handle);
-  }, []);
-
-  useEffect(() => {
-    const el = document.getElementById("typed");
-    if (!el) return;
-    const typed = new (Typed as any)("#typed", {
-      strings: ["AI Developer", "Full-Stack Engineer", "UI/UX-minded Builder"],
-      typeSpeed: 60,
-      backSpeed: 40,
-      backDelay: 1000,
-      loop: true,
-    });
-    return () => typed.destroy();
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  }, [dark]);
-
-  return (
-    <div className="min-h-screen font-sans" style={{ background: "var(--bg)", color: "var(--text)" }}>
-      {/* Film-grain texture, fixed, non-interactive */}
-      <div
-        className="fixed inset-0 z-50 pointer-events-none opacity-[0.03] mix-blend-multiply"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-        }}
-      />
-
-      {/* Sticky nav */}
-      <motion.nav
-        initial={false}
-        animate={{ y: showNav ? 0 : -80 }}
-        transition={{ duration: 0.3 }}
-        className="fixed top-0 left-0 right-0 z-40 flex justify-between items-center px-6 md:px-10 py-4 backdrop-blur-md"
-        style={{
-          background: dark ? "rgba(20,33,29,0.85)" : "rgba(242,240,235,0.85)",
-          borderBottom: `1px solid ${dark ? "rgba(255,255,255,0.1)" : "rgba(0,98,65,0.15)"}`,
-        }}
-      >
-        <span className="text-lg font-bold text-starbucks">Dachepalli Sathvik</span>
         <div className="flex items-center gap-3">
-          <a href="#projects" className="hidden sm:inline text-sm font-semibold hover:text-accent transition-colors">
-            Projects
-          </a>
-          <a href="#contact" className="hidden sm:inline text-sm font-semibold hover:text-accent transition-colors">
-            Contact
-          </a>
+          <span aria-hidden className="hidden h-5 w-px bg-line/15 lg:block" />
+          <ThemeSwitch mode={mode} onChange={setMode} />
           <button
-            onClick={() => setDark(!dark)}
-            aria-label="Toggle theme"
-            className="pill-btn w-9 h-9 flex items-center justify-center border border-accent text-accent"
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line/15 text-soft transition-colors hover:bg-elev-2 hover:text-ink lg:hidden"
           >
-            {dark ? <GoSun /> : <GoMoon />}
+            {menuOpen ? <TbX /> : <TbMenu2 />}
           </button>
         </div>
-      </motion.nav>
+      </nav>
 
-      {/* Name band — bold dark statement */}
-      <section className="bg-house overflow-hidden">
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="font-sans font-black uppercase leading-[0.85] whitespace-nowrap text-white select-none pl-4 pt-8"
-          style={{ letterSpacing: "-0.03em", fontSize: "min(8vw, 7rem)" }}
-        >
-          Dachepalli Sathvik
-        </motion.h1>
-        <div className="flex justify-between items-center px-6 md:px-10 py-5 border-t border-white/10 text-white/60 text-xs font-bold uppercase tracking-[0.2em] mt-8">
-          <div className="flex gap-8">
-            <a href="#projects" className="hover:text-gold transition-colors">
-              Work
-            </a>
-            <a href="#contact" className="hover:text-gold transition-colors">
-              Contact
-            </a>
+      {menuOpen && (
+        <div id="mobile-menu" className="border-t border-line/10 px-4 py-3 lg:hidden">
+          <div className="mx-auto flex max-w-6xl flex-col">
+            {NAV.map((item, i) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                aria-current={active === item.id ? "location" : undefined}
+                className="rounded-lg px-2 py-3"
+              >
+                <NumberedLabel index={i + 1} active={active === item.id}>
+                  {item.label}
+                </NumberedLabel>
+              </a>
+            ))}
           </div>
-          <a
-            href="https://github.com/SathvikDachepalli"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-gold transition-colors"
-          >
-            Socials ↗
-          </a>
         </div>
-      </section>
+      )}
+    </header>
+  );
+}
 
-      {/* Hero — editorial, cream canvas */}
-      <section className="min-h-screen flex flex-col justify-center px-6 md:px-10 max-w-6xl mx-auto relative">
-        <motion.span
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-xs font-bold tracking-[0.2em] uppercase text-accent mb-6"
-        >
-          01 · Portfolio
-        </motion.span>
+const heroItem = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
+};
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1.05] max-w-4xl"
-          style={{ color: "var(--text)" }}
-        >
-          Software that feels
-          <br />
-          <span className="italic text-starbucks">considered.</span>
-        </motion.h1>
+const YEARS_EXPERIENCE = new Date().getFullYear() - 2023;
+const PROJECTS_SHIPPED = PROJECTS.length;
 
+const HERO_FACTS = [
+  { value: `${YEARS_EXPERIENCE}+`, label: "Years experience" },
+  { value: `${PROJECTS_SHIPPED}`, label: "Projects shipped" },
+  { value: "AI + FDE", label: "Primary focus" },
+  { value: "Hyderabad", label: "Based in India" },
+];
+
+function Hero() {
+  return (
+    <section id="top" className="relative">
+      {/* One distant point of light. The hero's only other space gesture is the portrait's orbit. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute right-[14%] top-[5.5rem] h-1.5 w-1.5 rounded-full bg-[rgb(var(--star))] shadow-[0_0_14px_5px_rgb(var(--accent-fill)/0.28)] motion-safe:animate-twinkle lg:right-auto lg:left-[46%] lg:top-32"
+      />
+      <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 pb-6 pt-28 md:px-8 md:pt-32 lg:min-h-[min(100dvh,58rem)] lg:grid-cols-12 lg:gap-x-8 lg:pb-16 lg:pt-24">
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-          className="mt-10 flex flex-col md:flex-row md:items-end justify-between gap-10"
+          initial="hidden"
+          animate="show"
+          variants={{ show: { transition: { staggerChildren: 0.08 } } }}
+          className="lg:col-span-7"
         >
-          <div>
-            <div className="flex items-center gap-4">
+          <motion.h1
+            variants={heroItem}
+            className="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[clamp(3.25rem,4.6vw,4.25rem)]"
+          >
+            From LLD
+            <br />
+            to{" "}
+            <span className="inline-block pb-1 pr-1 font-display font-normal italic tracking-[-0.02em]">LLM.</span>
+          </motion.h1>
+          <motion.p variants={heroItem} className="mt-7 max-w-[44ch] text-base leading-relaxed text-soft md:text-lg">
+            I'm Dachepalli Sathvik, an AI engineer and forward-deployed developer. I care about the low-level design
+            underneath, the language-model systems on top, and the interface people actually touch.
+          </motion.p>
+          <motion.div variants={heroItem} className="mt-9 flex flex-wrap gap-3">
+            <Button href="#work">
+              View my work <TbArrowRight className="text-base" aria-hidden />
+            </Button>
+            <Button href="#about" variant="secondary">
+              About me
+            </Button>
+          </motion.div>
+          <motion.dl
+            variants={heroItem}
+            className="mt-14 grid max-w-xl grid-cols-2 gap-x-6 gap-y-6 border-t border-line/10 pt-6 sm:grid-cols-4"
+          >
+            {HERO_FACTS.map((fact) => (
+              <div key={fact.label} className="flex flex-col-reverse">
+                <dt className="mt-1 text-xs text-soft">{fact.label}</dt>
+                <dd className="font-mono text-base font-medium text-ink">{fact.value}</dd>
+              </div>
+            ))}
+          </motion.dl>
+        </motion.div>
+
+        <div className="lg:col-span-5 lg:pl-6">
+          <HeroVisual />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <Section id="experience">
+      <Reveal>
+        <Label>Experience</Label>
+        <h2 className="mt-5 max-w-[15ch] text-4xl font-semibold leading-[1.05] tracking-tight text-ink md:text-6xl">
+          {YEARS_EXPERIENCE}+ years shipping to real customers.
+        </h2>
+        <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-ink/75 md:text-lg">{SKILLS.intro}</p>
+      </Reveal>
+
+      <div className="mt-16 grid gap-12 md:mt-20 md:grid-cols-12 md:gap-10">
+        <Reveal className="md:col-span-4">
+          <div className="md:sticky md:top-28">
+            {/* Brand logos are dark-on-transparent, so they sit on a light tile in both themes. */}
+            <span className="mb-6 inline-flex h-14 items-center rounded-xl bg-[#F8F9F6] px-5 ring-1 ring-line/10">
               <img
-                src="/portrait.png"
-                alt="Sathvik portrait"
-                className="w-14 h-14 rounded-full object-cover shadow-soft"
+                src={EXPERIENCE.logo.src}
+                alt={EXPERIENCE.company}
+                width={EXPERIENCE.logo.width}
+                height={EXPERIENCE.logo.height}
+                className="block h-6 w-auto"
               />
+            </span>
+            <p className="font-mono text-xs text-soft">{EXPERIENCE.period}</p>
+            <h3 className="mt-3 text-3xl font-semibold tracking-tight text-ink">{EXPERIENCE.company}</h3>
+            <p className="mt-1 text-sm text-soft">{EXPERIENCE.role}</p>
+            <p className="mt-5 max-w-[32ch] text-sm leading-relaxed text-soft">{EXPERIENCE.summary}</p>
+          </div>
+        </Reveal>
+
+        <div className="md:col-span-8">
+          <div className="grid gap-10 sm:grid-cols-2">
+            {EXPERIENCE.metrics.map((metric, i) => (
+              <Reveal key={metric.label} delay={i * 0.08}>
+                <p className="font-mono text-5xl font-semibold tracking-tight text-accent md:text-6xl">{metric.value}</p>
+                <p className="mt-3 max-w-[26ch] text-sm leading-relaxed text-soft">{metric.label}</p>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={0.1}>
+            <ul className="mt-12 space-y-5">
+              {EXPERIENCE.points.map((point) => (
+                <li key={point} className="max-w-[62ch] border-l border-accent/40 pl-4 text-base leading-relaxed text-ink/85">
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <div className="mt-14 grid gap-8 border-t border-line/10 pt-8 sm:grid-cols-2">
               <div>
-                <p className="font-bold text-lg leading-none">Dachepalli Sathvik</p>
-                <p className="text-sm mt-1 h-5 text-accent font-semibold">
-                  <span id="typed"></span>
-                </p>
+                <h3 className="text-sm font-semibold text-ink">Education</h3>
+                <p className="mt-3 text-sm text-ink/85">{EDUCATION.degree}</p>
+                <p className="text-sm text-soft">{EDUCATION.school}</p>
+                <p className="mt-1 font-mono text-xs text-soft">{EDUCATION.period}</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-ink">Certifications</h3>
+                <ul className="mt-3 space-y-2 text-sm text-soft">
+                  {CERTIFICATIONS.map((cert) => (
+                    <li key={cert}>{cert}</li>
+                  ))}
+                </ul>
               </div>
             </div>
-            <p className="mt-6 max-w-md text-base leading-relaxed" style={{ color: "var(--text-soft)" }}>
-              Building visually pleasing, high-performance interfaces — one warm,
-              considered screen at a time.
-            </p>
-          </div>
+          </Reveal>
+        </div>
+      </div>
 
-          <div className="flex flex-wrap gap-4">
-            <PillButton href="./resume.pdf" download variant="filled">
-              <GoDownload /> Resume
-            </PillButton>
-            <PillButton href="https://github.com/SathvikDachepalli" target="_blank" variant="outline">
-              <SiGithub /> GitHub
-            </PillButton>
-            <PillButton href="https://www.linkedin.com/in/sathvik-dachepalli" target="_blank" variant="outline">
-              <SiLinkedin /> LinkedIn
-            </PillButton>
-          </div>
-        </motion.div>
-      </section>
+      <div id="skills" className="mt-24 border-t border-line/10 pt-10 md:mt-36 md:pt-14">
+        <Reveal>
+          <p className="mb-10 max-w-[48ch] text-base leading-relaxed text-ink/75 md:mb-6 md:text-lg">
+            Four areas I work across.
+            <span className="hidden md:inline"> Pick one to see what it covers.</span>
+          </p>
+          <SkillSystem />
+        </Reveal>
+      </div>
+    </Section>
+  );
+}
 
-      {/* About — content section */}
-      <section style={{ background: "var(--surface)" }}>
-        <div className="px-6 md:px-10 py-24 md:py-32 max-w-4xl mx-auto">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="block text-xs font-bold tracking-[0.2em] uppercase text-accent mb-6"
-          >
-            02 · About
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-serif italic text-4xl md:text-6xl leading-tight mb-8"
-            style={{ color: "var(--text)" }}
-          >
-            Interfaces that feel like they belong.
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg leading-relaxed max-w-xl mb-8"
-            style={{ color: "var(--text-soft)" }}
-          >
-            I'm Sathvik — an AI developer and full-stack engineer who builds
-            the whole thing: the model behind it, the API that serves it, and
-            the interface people actually touch. I care about the seam
-            between them being invisible.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-wrap gap-2"
-          >
-            {["AI Systems", "Full-Stack Development", "UI/UX Design", "Solutions Engineering"].map((tag) => (
+function About() {
+  return (
+    <Section id="about">
+      <div className="grid gap-12 md:grid-cols-12 md:gap-10">
+        <div className="md:col-span-8">
+          <Reveal>
+            <h2 className="max-w-[20ch] text-4xl font-semibold leading-[1.1] tracking-tight text-ink md:text-6xl md:leading-[1.08]">
+              Close to the problem,
               <span
-                key={tag}
-                className="rounded-full border border-accent/30 text-accent text-xs font-semibold px-3 py-1.5"
-              >
-                {tag}
-              </span>
-            ))}
-          </motion.div>
+                aria-hidden
+                className="mx-3 inline-block h-[0.78em] w-[1.9em] translate-y-[0.06em] rounded-full bg-cover bg-[center_22%] align-baseline ring-1 ring-line/15"
+                style={{ backgroundImage: "url(/portrait.webp)" }}
+              />
+              close to the people.
+            </h2>
+          </Reveal>
+          <div className="mt-10 space-y-6 md:mt-12">
+            <ScrubText className="max-w-[54ch] text-lg leading-relaxed text-ink md:text-xl">{ABOUT.intro}</ScrubText>
+            <Reveal delay={0.05}>
+              <p className="max-w-[54ch] text-base leading-relaxed text-soft md:text-lg">{ABOUT.approach}</p>
+            </Reveal>
+          </div>
         </div>
-      </section>
 
-      {/* Process — how complex problems get broken down */}
-      <section className="border-t" style={{ background: "var(--surface)", borderColor: "var(--surface-2)" }}>
-        <div className="px-6 md:px-10 py-24 md:py-28 max-w-5xl mx-auto">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="block text-xs font-bold tracking-[0.2em] uppercase text-accent mb-6"
-          >
-            03 · Process
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-serif italic text-4xl md:text-5xl leading-tight mb-4"
-            style={{ color: "var(--text)" }}
-          >
-            How I break a problem down.
-          </motion.h2>
-          <p className="text-base max-w-lg mb-14" style={{ color: "var(--text-soft)" }}>
-            The same five steps whether it's a UI bug or a multi-user AI
-            system — the scale changes, the method doesn't.
-          </p>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.15, delayChildren: 0.1 } },
-            }}
-            className="relative grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-4"
-          >
-            <motion.div
-              variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1 } }}
-              transition={{ duration: 1.1, ease: EASE }}
-              className="hidden md:block absolute top-6 left-[10%] right-[10%] h-px origin-left"
-              style={{ background: "var(--surface-2)" }}
+        <Reveal className="md:col-span-4 md:col-start-9 md:pt-3" delay={0.1}>
+          <div className="grid grid-cols-[7rem_1fr] items-end gap-5 md:block">
+            <img
+              src="/portrait.webp"
+              alt="Dachepalli Sathvik"
+              width={717}
+              height={896}
+              loading="lazy"
+              decoding="async"
+              className={cn(
+                frame,
+                "block aspect-[4/5] h-auto w-full object-cover grayscale-[0.6] transition-[filter] duration-700 hover:grayscale-0 md:max-w-[15rem]"
+              )}
             />
-            {PROCESS_STEPS.map((step, idx) => (
-              <motion.div
-                key={step.title}
-                variants={{
-                  hidden: { opacity: 0, y: 24 },
-                  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-                }}
-                whileHover={{ y: -4 }}
-                className="relative flex flex-col gap-3"
-              >
-                <motion.div
-                  variants={{
-                    hidden: { scale: 0, rotate: -90 },
-                    visible: {
-                      scale: 1,
-                      rotate: 0,
-                      transition: { type: "spring", stiffness: 260, damping: 18 },
-                    },
-                  }}
-                  className="relative z-10 w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold border-2"
-                  style={{ background: "var(--surface)", borderColor: "currentColor" }}
-                >
-                  <span className="text-accent">{idx + 1}</span>
-                </motion.div>
-                <step.icon className="text-2xl text-accent" />
-                <h3 className="font-bold text-base" style={{ color: "var(--text)" }}>
-                  {step.title}
-                </h3>
-                <p className="text-sm leading-relaxed" style={{ color: "var(--text-soft)" }}>
-                  {step.desc}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Capabilities — what I actually do with the stack */}
-      <section className="border-t" style={{ background: "var(--surface)", borderColor: "var(--surface-2)" }}>
-        <div className="px-6 md:px-10 py-24 md:py-28 max-w-5xl mx-auto">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="block text-xs font-bold tracking-[0.2em] uppercase text-accent mb-6"
-          >
-            04 · Capabilities
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-serif italic text-4xl md:text-5xl leading-tight mb-14"
-            style={{ color: "var(--text)" }}
-          >
-            Where I actually go deep.
-          </motion.h2>
-
-          <div className="border-t" style={{ borderColor: "var(--surface-2)" }}>
-            {CAPABILITIES.map((cap, idx) => (
-              <motion.div
-                key={cap.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1, ease: EASE }}
-                className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-4 md:gap-10 py-10 border-b items-start"
-                style={{ borderColor: "var(--surface-2)" }}
-              >
-                <div className="flex items-center gap-4 md:w-56 flex-shrink-0">
-                  <cap.icon className="text-3xl text-accent flex-shrink-0" />
-                  <h3 className="font-bold text-lg" style={{ color: "var(--text)" }}>
-                    {cap.title}
-                  </h3>
-                </div>
-                <div>
-                  <p className="text-base leading-relaxed max-w-2xl mb-4" style={{ color: "var(--text-soft)" }}>
-                    {cap.desc}
-                  </p>
-                  <div className="flex flex-wrap gap-4">
-                    {cap.tools.map((tool) => (
-                      <span
-                        key={tool.name}
-                        className="flex items-center gap-1.5 text-xs font-semibold"
-                        style={{ color: "var(--text-soft)" }}
-                      >
-                        <tool.icon className="text-accent" /> {tool.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+            <ul className="space-y-1.5 font-mono text-sm text-soft md:mt-6">
+              {ABOUT.meta.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
           </div>
-        </div>
-      </section>
+        </Reveal>
+      </div>
+    </Section>
+  );
+}
 
-      {/* Projects — cream utility zone */}
-      <section id="projects" className="px-6 md:px-10 py-24 md:py-28 max-w-5xl mx-auto">
-        <span className="block text-xs font-bold tracking-[0.2em] uppercase text-accent mb-6">
-          05 · Work
-        </span>
-        <h2 className="font-serif italic text-4xl md:text-5xl leading-tight mb-12" style={{ color: "var(--text)" }}>
-          Selected projects.
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {PROJECTS.map((project, idx) => (
-            <motion.a
-              key={project.title}
-              href={project.href}
-              target={project.external ? "_blank" : undefined}
-              rel={project.external ? "noreferrer" : undefined}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: idx * 0.08, ease: EASE }}
-              whileHover={{ y: -6 }}
-              className={cn("group block rounded-[2rem] p-2", idx === 0 && "md:col-span-2")}
-              style={{ background: "var(--surface-2)" }}
-            >
-              <div
-                className="relative rounded-[calc(2rem-0.375rem)] p-6 h-full flex flex-col justify-between gap-6 shadow-soft"
-                style={{
-                  background: "var(--surface)",
-                  boxShadow: "inset 0 1px 1px rgba(255,255,255,0.4)",
-                }}
-              >
-                <TbArrowUpRight
-                  className="absolute top-6 right-6 text-xl text-accent opacity-0 -translate-x-1 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0"
-                />
-                <div className="space-y-3 pr-6">
-                  <span className="text-xs font-bold tracking-[0.15em] uppercase text-accent">
-                    {project.tag}
-                  </span>
-                  <h3 className="text-xl font-bold" style={{ color: "var(--text)" }}>
-                    {project.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed" style={{ color: "var(--text-soft)" }}>
-                    {project.desc}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {project.tech.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-full bg-mint text-starbucks text-xs font-semibold px-3 py-1"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.a>
-          ))}
-        </div>
-      </section>
+function Contact() {
+  const [copied, setCopied] = useState(false);
 
-      {/* Dark-green feature band */}
-      <section className="bg-house">
-        <div className="px-6 md:px-10 py-28 md:py-32 max-w-4xl mx-auto text-center">
-          <span className="inline-block text-gold text-xs font-bold tracking-widest uppercase mb-4">
-            Let's build something
-          </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Have a project in mind?
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const copy = () => {
+    navigator.clipboard
+      ?.writeText(LINKS.email)
+      .then(() => setCopied(true))
+      .catch(() => {});
+  };
+
+  return (
+    <section id="contact" className="relative mt-32 overflow-hidden border-t border-line/10 md:mt-48">
+      {/* A planet's limb rising out of the page: lit rim, atmosphere, then the surface falls into the background. */}
+      <svg aria-hidden viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="starfield pointer-events-none absolute inset-0 h-full w-full">
+        <Stars width={1200} height={460} count={40} seed={31} />
+      </svg>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-[-80%] top-[64%] aspect-square w-[260%] rounded-full md:left-[-12%] md:top-[54%] md:w-[150%]"
+        style={{
+          background: "radial-gradient(70% 30% at 50% 0%, rgb(var(--elev-2)) 0%, rgb(var(--bg)) 100%)",
+          boxShadow:
+            "inset 0 1.5px 0 0 rgb(var(--accent-fill) / 0.55), 0 -20px 70px -10px rgb(var(--accent-fill) / 0.16), 0 -2px 24px 0 rgb(var(--accent-fill) / 0.12)",
+        }}
+      />
+      <div className="relative mx-auto max-w-6xl px-4 pb-64 pt-28 md:px-8 md:pb-80 md:pt-40">
+        <Reveal>
+          <h2 className="max-w-[16ch] text-[clamp(2.75rem,6.4vw,5.75rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-ink">
+            Have a project or{" "}
+            <span className="inline-block pb-1 pr-1 font-display font-normal italic tracking-[-0.02em]">idea</span> in mind?
           </h2>
-          <p className="text-white/70 text-lg mb-8 max-w-xl mx-auto">
-            I'm always open to discussing new ideas, collaborations, or
-            opportunities.
+          <p className="mt-7 max-w-[46ch] text-base leading-relaxed text-soft md:text-lg">
+            Open to AI engineering and forward-deployed roles, and to freelance builds. Email is the fastest way to reach me.
           </p>
-          <div className="flex justify-center gap-4 flex-wrap">
-            <PillButton href="mailto:dachepallisathvik@gmail.com" variant="white" trailing>
-              Get in touch
-            </PillButton>
-            <PillButton href="https://github.com/SathvikDachepalli" target="_blank" variant="outline">
-              <SiGithub /> View GitHub
-            </PillButton>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact — cream utility zone */}
-      <section id="contact" className="px-6 md:px-10 py-24 md:py-28 max-w-4xl mx-auto">
-        <span className="block text-xs font-bold tracking-[0.2em] uppercase text-accent mb-6">
-          06 · Contact
-        </span>
-        <h2 className="font-serif italic text-4xl md:text-5xl leading-tight mb-8" style={{ color: "var(--text)" }}>
-          Let's talk shop.
-        </h2>
-        <p className="text-lg leading-relaxed max-w-md mb-8" style={{ color: "var(--text-soft)" }}>
-          Open to new roles, collaborations, and interesting problems. The
-          fastest way to reach me is email.
-        </p>
-        <PillButton href="mailto:dachepallisathvik@gmail.com" variant="filled" trailing>
-          dachepallisathvik@gmail.com
-        </PillButton>
-      </section>
-
-      {/* Dark-green footer — mirrors the name band */}
-      <footer className="bg-house overflow-hidden pt-16">
-        <div className="flex justify-between items-center px-6 md:px-10 pb-5 border-b border-white/10 text-white/60 text-xs font-bold uppercase tracking-[0.2em]">
-          <div className="flex gap-8">
-            <a href="#projects" className="hover:text-gold transition-colors">
-              Work
-            </a>
-            <a href="#contact" className="hover:text-gold transition-colors">
-              Contact
-            </a>
-          </div>
-          <div className="flex gap-8">
-            <a
-              href="https://github.com/SathvikDachepalli"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-gold transition-colors"
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Button href={`mailto:${LINKS.email}`} className="h-12 px-6 text-base">
+              <TbMail className="text-lg" aria-hidden /> Email me
+            </Button>
+            <button
+              type="button"
+              onClick={copy}
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-line/15 bg-bg/60 px-5 font-mono text-sm text-ink backdrop-blur-sm transition-[background-color,transform] duration-200 hover:bg-elev-2 active:scale-[0.98]"
             >
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/sathvik-dachepalli"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-gold transition-colors"
-            >
-              LinkedIn
-            </a>
+              {copied ? <TbCheck className="text-accent" aria-hidden /> : <TbCopy className="text-soft" aria-hidden />}
+              <span className="max-w-[60vw] truncate">{LINKS.email}</span>
+              <span className="sr-only">{copied ? "Copied" : "Copy email address"}</span>
+            </button>
+            <span aria-live="polite" className="sr-only">
+              {copied ? "Email address copied" : ""}
+            </span>
           </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  const links = [
+    { href: LINKS.github, label: "GitHub", icon: SiGithub },
+    { href: LINKS.linkedin, label: "LinkedIn", icon: SiLinkedin },
+  ];
+  return (
+    <footer className="relative mx-auto flex max-w-6xl flex-col-reverse gap-4 px-4 pb-10 text-sm text-soft sm:flex-row sm:items-center sm:justify-between md:px-8">
+      <p>&copy; {new Date().getFullYear()} Dachepalli Sathvik</p>
+      <div className="flex items-center gap-5">
+        {links.map(({ href, label, icon: Icon }) => (
+          <a key={label} href={href} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 transition-colors hover:text-ink">
+            <Icon aria-hidden /> {label}
+          </a>
+        ))}
+        <a href={LINKS.resume} download className="transition-colors hover:text-ink">
+          Resume
+        </a>
+      </div>
+    </footer>
+  );
+}
+
+export default function Portfolio() {
+  return (
+    <div className="min-h-[100dvh] w-full max-w-full overflow-x-clip">
+      <Nav />
+      <main>
+        <Hero />
+        {/* Nav "Work" lands here. */}
+        <div id="work">
+          <ProjectGrid />
         </div>
-
-        <h2
-          className="font-sans font-black uppercase leading-[0.85] whitespace-nowrap text-white select-none pl-4 pt-8"
-          style={{ letterSpacing: "-0.03em", fontSize: "min(8vw, 7rem)" }}
-        >
-          Dachepalli Sathvik
-        </h2>
-
-        <p className="text-center text-xs text-white/40 py-6">
-          © {new Date().getFullYear()} Sathvik Dachepalli. All rights reserved.
-        </p>
-      </footer>
+        <ProcessOrbit />
+        <Experience />
+        <About />
+        <InterestsSection />
+        <Contact />
+      </main>
+      <Footer />
     </div>
   );
 }

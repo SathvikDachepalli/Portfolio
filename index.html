@@ -1,22 +1,89 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <title>Sathvik Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dachepalli Sathvik | AI Engineer & Forward-Deployed Developer</title>
     <meta
       name="description"
-      content="Dachepalli Sathvik — software developer building visually pleasing, high-performance interfaces, from IoT hardware to polished web apps."
+      content="Dachepalli Sathvik is an AI engineer and forward-deployed software developer in Hyderabad, India. Design-minded from low-level design (LLD) to large language models (LLM), building production software since 2023."
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23006241%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 fill=%22white%22 text-anchor=%22middle%22>S</text></svg>" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&display=swap"
-      rel="stylesheet"
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Dachepalli Sathvik" />
+    <meta name="theme-color" content="#080A09" />
+    <link rel="canonical" href="https://thesathvik.com/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dachepalli Sathvik" />
+    <meta property="og:url" content="https://thesathvik.com/" />
+    <meta property="og:title" content="Dachepalli Sathvik | AI Engineer & Forward-Deployed Developer" />
+    <meta
+      property="og:description"
+      content="AI engineer and forward-deployed developer. Design-minded from low-level design (LLD) to large language models (LLM)."
     />
+    <meta property="og:image" content="https://thesathvik.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Sathvik: From LLD to LLM. AI engineer and forward-deployed developer." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Dachepalli Sathvik | AI Engineer & Forward-Deployed Developer" />
+    <meta
+      name="twitter:description"
+      content="AI engineer and forward-deployed developer. Design-minded from low-level design (LLD) to large language models (LLM)."
+    />
+    <meta name="twitter:image" content="https://thesathvik.com/og.png" />
+    <meta name="twitter:image:alt" content="Sathvik: From LLD to LLM. AI engineer and forward-deployed developer." />
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23080A09%22/><text x=%2250%22 y=%2267%22 font-size=%2256%22 font-family=%22ui-monospace,monospace%22 font-weight=%22700%22 fill=%22%23B7FF45%22 text-anchor=%22middle%22>sd</text></svg>" />
+    <link rel="preload" as="image" href="/portrait.webp" type="image/webp" />
+
+    <!-- Resolve the theme before first paint so there is no flash: a saved manual choice wins,
+         otherwise follow the OS. Keep in sync with src/hooks/useTheme.ts. -->
+    <script>
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem("theme");
+        } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", t === "light" ? "#F8F9F6" : "#080A09");
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Dachepalli Sathvik",
+        "url": "https://thesathvik.com/",
+        "image": "https://thesathvik.com/portrait.webp",
+        "jobTitle": "AI Engineer & Forward-Deployed Software Developer",
+        "description": "AI engineer and forward-deployed software developer based in Hyderabad, India. Design-minded from low-level design (LLD) to large language models (LLM).",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Hyderabad",
+          "addressCountry": "IN"
+        },
+        "sameAs": ["https://github.com/SathvikDachepalli", "https://www.linkedin.com/in/sathvik-dachepalli"],
+        "knowsAbout": [
+          "Full-Stack Development",
+          "AI Engineering",
+          "Forward Deployed Engineering",
+          "LLM Applications",
+          "React",
+          "TypeScript",
+          "Next.js",
+          "Python"
+        ]
+      }
+    </script>
   </head>
-  <body class="bg-[#f2f0eb]">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
